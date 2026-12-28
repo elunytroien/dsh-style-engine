@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "风格引擎",
+    "description": "HTML 排版风格由你定义：支持组合 CSS、HTML 模板、已排版的参考文件与自然语言描述；生成时注入并校验风格套件。",
+    "detail": "docs/DETAIL.md"
+  }
+}

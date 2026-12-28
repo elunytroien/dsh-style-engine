@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Style engine",
+    "description": "Define HTML layout styles yourself with CSS, HTML templates, an already-typeset reference file, and natural-language notes in any combination; generated HTML is finalized and checked against the style kit.",
+    "detail": "docs/DETAIL.md"
+  }
+}

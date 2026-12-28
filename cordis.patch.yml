@@ -1,0 +1,3 @@
+- insert:
+    - id: style-engine
+      name: 'dsh-style-engine'

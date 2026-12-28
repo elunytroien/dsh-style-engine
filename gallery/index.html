@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>风格引擎</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <path d="M3 9h18"></path>
+            <path d="M9 9v12"></path>
+            <path d="M12 13h6"></path>
+            <path d="M12 16.5h4"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">风格引擎</div>
+          <div class="brand-sub">HTML 排版风格由你定义，插件只负责忠实执行。</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="chip" id="activeChip">默认风格：—</span>
+      </div>
+    </header>
+
+    <div class="workbench">
+      <aside class="lib">
+        <div class="lib-head">
+          <span class="eyebrow">风格库</span>
+          <button class="btn btn-primary btn-sm" id="newBtn" type="button">＋ 新建风格</button>
+        </div>
+        <div id="styleList" class="style-list"></div>
+        <div class="lib-foot">这里没有预置审美。你给的 CSS、模板、参考稿或描述，才会成为风格。</div>
+      </aside>
+
+      <main class="stage">
+        <section id="emptyView" class="empty">
+          <div class="empty-eyebrow">STYLE / ENGINE</div>
+          <h1>把你的排版语言，交给插件执行。</h1>
+          <p class="empty-lead">它不内置任何设计流派。你可以给它一份 CSS 或 HTML 模板、一份已经排好版的 HTML 参考稿，或一段自然语言描述——也可以把几种材料组合在一起，定义一套只属于你的 HTML 风格。</p>
+          <button class="btn btn-primary btn-big" id="emptyNewBtn" type="button">＋ 新建第一套风格</button>
+          <div class="hints">
+            <div class="hint-card">
+              <span class="hint-no">01</span>
+              <h3>给它材料</h3>
+              <p>粘贴或上传 CSS、HTML 模板、已排版的参考文件，再补几条自然语言注意事项。</p>
+            </div>
+            <div class="hint-card">
+              <span class="hint-no">02</span>
+              <h3>编译成套件</h3>
+              <p>模板和 CSS 会被提取成锁定的 <code>kit.css</code>；只有描述时，让对话里的模型先把它编译成套件。</p>
+            </div>
+            <div class="hint-card">
+              <span class="hint-no">03</span>
+              <h3>按风格生成</h3>
+              <p>产出 HTML 时注入你的套件并校验越界样式——不是再发挥一次。</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="editorView" hidden>
+          <div class="editor-head">
+            <div class="editor-id">
+              <span class="eyebrow" id="styleIdLabel">STYLE</span>
+              <h1 id="styleTitle">—</h1>
+              <div id="badgeRow" class="badge-row"></div>
+            </div>
+            <div class="editor-actions">
+              <button class="btn btn-ghost" id="activeBtn" type="button">设为默认</button>
+              <button class="btn btn-ghost btn-danger-ghost" id="deleteBtn" type="button">删除</button>
+              <button class="btn btn-primary" id="useBtn" type="button">用此风格生成</button>
+            </div>
+          </div>
+
+          <div id="compiledBanner" class="banner" hidden>
+            <span id="bannerText"></span>
+            <button class="btn btn-ghost btn-sm" id="recompileBtn" type="button" hidden>重新编译套件</button>
+          </div>
+
+          <div class="tabs" role="tablist">
+            <button class="tab is-active" id="tabDefine" type="button" role="tab" aria-selected="true">风格定义</button>
+            <button class="tab" id="tabPreview" type="button" role="tab" aria-selected="false">风格套件 &amp; 预览</button>
+          </div>
+
+          <section id="paneDefine" class="pane">
+            <div class="form-grid">
+              <div class="field">
+                <label for="fName">风格名称</label>
+                <input id="fName" type="text" placeholder="例如：我的社论排版" autocomplete="off">
+              </div>
+
+              <div class="field">
+                <label for="fBrief">自然语言描述 / 注意事项</label>
+                <textarea id="fBrief" rows="4" placeholder="写下你想要的排版语言和注意事项：疏密节奏、标题气质、颜色情绪、字号层级、不要什么……可与其他材料同时提供。"></textarea>
+                <p class="hint">自然语言会和套件一起交给生成流程，是必须遵守的指引；越明确的规则越建议写进 CSS / 模板。</p>
+              </div>
+
+              <div class="field">
+                <label for="fRules">使用规则（Markdown，可选）</label>
+                <textarea id="fRules" rows="4" placeholder="版式节奏、组件清单、允许/禁止项、图片与字体处理等。模型编译风格套件时会写入 rules.md；在这里修订也会保存，并在生成时读取。"></textarea>
+              </div>
+
+              <div class="field">
+                <div class="field-head">
+                  <label for="fCss">额外 CSS</label>
+                  <div class="file-tools">
+                    <button class="btn btn-quiet btn-sm" type="button" data-file="css" data-target="fCss">上传 .css</button>
+                  </div>
+                </div>
+                <textarea id="fCss" rows="6" class="mono" placeholder="粘贴你的 CSS，或上传 .css 文件。它会与模板、参考 HTML 里的 <style> 一起组成锁定的 kit.css。"></textarea>
+                <p class="hint">模板 / 参考 HTML 里已提取的样式不会显示在这个输入框，它们保存在只读的 <code>kit.css</code>（见“风格套件 &amp; 预览”）。这里写额外叠加或覆盖用的 CSS；只改这里不会自动覆盖已编译的套件，要在套件栏点“重新编译套件”。</p>
+              </div>
+
+              <div class="field">
+                <div class="field-head">
+                  <label for="fTemplate">HTML 模板</label>
+                  <div class="file-tools">
+                    <button class="btn btn-quiet btn-sm" type="button" data-file="html" data-target="fTemplate">上传模板 .html</button>
+                  </div>
+                </div>
+                <textarea id="fTemplate" rows="8" class="mono" placeholder="一份可填内容的 HTML 骨架：把 <style> 和结构放进这里，插件会提取样式并把结构作为后续生成必须沿用的模板。"></textarea>
+                <p class="hint">模板负责“骨架与 class 体系”；其中的 <code>&lt;style&gt;</code> 会被移入 kit.css，正文里不需要再写样式表。</p>
+              </div>
+
+              <div class="field">
+                <div class="field-head">
+                  <label for="fReference">参考 HTML 文件</label>
+                  <div class="file-tools">
+                    <button class="btn btn-quiet btn-sm" type="button" data-file="html" data-target="fReference">上传参考 .html</button>
+                  </div>
+                </div>
+                <textarea id="fReference" rows="8" class="mono" placeholder="粘贴一份已经按目标风格排版好的 HTML 成品。插件会提取它的 <style> 作为套件，并把它保存为版式与 class 用法的样张。"></textarea>
+                <p class="hint">参考稿是“已经排好的样子”，不一定有占位符；生成新内容时会复用它的版式语言，但不会照抄里面的文字。</p>
+              </div>
+            </div>
+
+            <div class="save-bar">
+              <div class="save-text">
+                <strong>保存材料。</strong> 首次保存（或还没有套件时）会自动把模板、参考 HTML 里的 <code>&lt;style&gt;</code> 与额外 CSS 编译成 <code>kit.css</code>；已有套件后再改材料不会覆盖它，需要时在提示条或“风格套件 &amp; 预览”里点“重新编译套件”。只写了描述的话，保存后可以让对话中的模型编译风格套件。
+              </div>
+              <div class="save-actions">
+                <span id="dirtyFlag" class="dirty-flag" hidden>● 有未保存修改</span>
+                <button class="btn btn-primary" id="saveBtn" type="button">保存材料</button>
+              </div>
+            </div>
+            <input type="file" id="filePicker" accept=".css,.html,.htm,text/css,text/html" hidden>
+          </section>
+
+          <section id="panePreview" class="pane" hidden>
+              <div class="preview-top">
+                <div>
+                  <h2>样张预览</h2>
+                  <p class="hint" id="previewHint">在沙箱里渲染保存的模板或参考 HTML，并叠加当前 kit.css。样张里的脚本不会运行。</p>
+                </div>
+                <div class="preview-actions">
+                  <button class="btn btn-quiet btn-sm" id="previewSourceBtn" type="button" hidden>切到参考样张</button>
+                  <button class="btn btn-ghost btn-sm" id="refreshPreview" type="button">刷新预览</button>
+                </div>
+            </div>
+            <div class="preview-frame-wrap">
+              <iframe id="previewFrame" title="风格样张预览" sandbox="" referrerpolicy="no-referrer"></iframe>
+              <div id="previewEmpty" class="preview-empty" hidden>
+                还没有可预览的模板或参考 HTML。<br>
+                在“风格定义”里填入，或先到对话里生成风格套件。
+              </div>
+            </div>
+
+            <div class="kit-block">
+              <div class="kit-head">
+                <div>
+                  <h2>kit.css</h2>
+                  <p class="hint">生成时插件会把这份 CSS 作为唯一的风格样式注入成品 HTML。</p>
+                </div>
+                <span id="kitMeta" class="chip">—</span>
+              </div>
+              <pre id="kitPreview" class="code-block">—</pre>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="./app.js"></script>
+</body>
+</html>

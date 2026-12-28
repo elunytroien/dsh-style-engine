@@ -1,0 +1,59 @@
+{
+  "name": "dsh-style-engine",
+  "version": "0.1.0",
+  "description": "风格引擎：HTML 排版风格由你定义。用 CSS/HTML 模板、已排版的参考文件或自然语言描述（可组合）建立风格档案，生成时由插件注入并校验风格套件。",
+  "type": "module",
+  "main": "lib/index.js",
+  "icon": "./icon.svg",
+  "license": "MIT",
+  "author": "Elu Nytroien",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "html",
+    "design-system",
+    "typography",
+    "style-engine"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/elunytroien/dsh-style-engine.git"
+  },
+  "homepage": "https://github.com/elunytroien/dsh-style-engine#readme",
+  "bugs": {
+    "url": "https://github.com/elunytroien/dsh-style-engine/issues"
+  },
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "lib",
+    "gallery",
+    "skills",
+    "locale",
+    "docs",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  },
+  "engines": {
+    "dsh": "^0.4.0-rc.1",
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}
